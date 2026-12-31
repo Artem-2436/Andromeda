@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ANDROMEDA studio presents AI — AI-видео под ключ</title>
 <meta name="description" content="Оживление фото, говорящие персонажи и вирусные AI-ролики без водяных знаков от 1 часа.">
+<!-- Оптимизация загрузки шрифтов: заранее открываем соединение с fonts.gstatic.com -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#06070d;--v:#8b5cf6;--c:#06b6d4;--t:#e8eaf6;--m:#9aa0bd;--g:linear-gradient(100deg,#8b5cf6,#06b6d4)}
@@ -34,7 +37,7 @@ nav a:hover{color:var(--c)}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 /* Главный экран */
 .hero{text-align:center;padding-top:140px}
-.badge{display:inline-block;padding:7px 16px;border-radius:99px;font-size:13px}
+.badge{display:inline-block;padding:7px 16px;border-radius:99px;font-size:13px;position:relative}
 h1{font-size:clamp(29px,5.2vw,56px);max-width:920px;margin:22px auto}
 h1 span{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--m);max-width:700px;margin:0 auto 28px}
@@ -67,36 +70,40 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:28px 18px}
 
 /* ===== Эффекты и анимации ===== */
 html,body{overflow-x:clip}
-#bar{position:fixed;top:0;left:0;height:3px;width:100%;z-index:30;background:var(--g);transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 12px var(--c)}
-#glow{position:fixed;left:0;top:0;width:420px;height:420px;margin:-210px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgba(139,92,246,.22),transparent 65%);opacity:0;transition:opacity .4s}
+/* will-change точечно: только постоянные слои (прогресс-бар, свечение, бегущая строка) */
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;z-index:30;background:var(--g);transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 12px var(--c);will-change:transform}
+#glow{position:fixed;left:0;top:0;width:420px;height:420px;margin:-210px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgba(139,92,246,.22),transparent 65%);opacity:0;transition:opacity .4s;will-change:transform}
 .hero{position:relative;isolation:isolate}
 @keyframes spin{to{rotate:360deg}}
 h1 span{background-image:linear-gradient(90deg,#8b5cf6,#06b6d4,#f0abfc,#8b5cf6);background-size:300% 100%;animation:flow 6s linear infinite;filter:drop-shadow(0 0 18px rgba(139,92,246,.45))}
 @keyframes flow{to{background-position:300% 0}}
-.badge{animation:pulse 2.6s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 26px rgba(6,182,212,.55);border-color:var(--c)}}
+/* Пульс бейджа: анимируем opacity псевдоэлемента вместо box-shadow (нет перерисовки каждый кадр) */
+.badge::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1px solid var(--c);box-shadow:0 0 26px rgba(6,182,212,.55);opacity:0;pointer-events:none;animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:1}}
 .hero>.badge,.hero>h1,.hero>.sub,.hero>.row{animation:rise .9s both}
-.hero>.badge{animation:rise .9s both,pulse 2.6s 1s infinite}
+.hero>.badge::after{animation-delay:1s}
 .hero>h1{animation-delay:.12s}.hero>.sub{animation-delay:.25s}.hero>.row{animation-delay:.38s}
 @keyframes rise{from{opacity:0;translate:0 34px;filter:blur(8px)}}
 .btn{position:relative;overflow:hidden}
-.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+/* Блик кнопки: двигаем через transform, а не через left (уходит layout+paint каждый кадр) */
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:translateX(0) skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
 .btn:hover::after,.btn.main::after{animation:shine 3s ease-in-out infinite}
-@keyframes shine{40%,100%{left:130%}}
+@keyframes shine{40%,100%{transform:translateX(475%) skewX(-20deg)}}
 .ticker{overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);padding:14px 0;border-block:1px solid rgba(139,92,246,.3);background:rgba(139,92,246,.07)}
-.ticker div{display:flex;width:max-content;animation:run 24s linear infinite;font:600 14px 'Space Grotesk',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--m);white-space:nowrap}
+.ticker div{display:flex;width:max-content;animation:run 24s linear infinite;font:600 14px 'Space Grotesk',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--m);white-space:nowrap;will-change:transform}
 .ticker span{padding-right:12px}
 @keyframes run{to{transform:translateX(-50%)}}
 h2::after{content:"";display:block;width:90px;height:3px;margin:12px auto 0;border-radius:3px;background:var(--g);box-shadow:0 0 14px var(--v)}
 .perks div{transition:.3s}.perks div:hover{translate:0 -5px;border-color:var(--c)}
-.card{overflow:hidden}
-.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--x,50%) var(--y,0),rgba(6,182,212,.18),transparent 70%);opacity:0;transition:.3s}
+/* Подсветка карточек: border-radius вместо overflow:hidden на .card (свечение «ХИТ» больше не обрезается) */
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--x,50%) var(--y,0),rgba(6,182,212,.18),transparent 70%);opacity:0;transition:.3s}
 .card:hover::before{opacity:1}
 .card>svg{filter:drop-shadow(0 0 8px var(--c));animation:float 4s ease-in-out infinite}
 .num{box-shadow:0 0 20px var(--v);animation:float 4s ease-in-out infinite}
 @keyframes float{50%{translate:0 -7px}}
-.hit{animation:hit 2.8s ease-in-out infinite}
-@keyframes hit{50%{box-shadow:0 0 44px rgba(139,92,246,.7)}}
+/* Пульс «ХИТ»: opacity дочернего слоя с тенью вместо анимации box-shadow */
+.hitglow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 40px rgba(139,92,246,.62);opacity:0;animation:hit 2.8s ease-in-out 1s infinite}
+@keyframes hit{50%{opacity:1}}
 form{position:relative}
 .opt{padding:12px;border-radius:12px;border:1px solid rgba(139,92,246,.2);transition:.25s}
 .opt:has(:checked){border-color:var(--c);background:rgba(6,182,212,.1);box-shadow:0 0 18px rgba(6,182,212,.2)}
@@ -105,7 +112,6 @@ select:focus,textarea:focus{outline:0;border-color:var(--c);box-shadow:0 0 18px 
 @keyframes pop{40%{scale:1.18}}
 .rv{opacity:0}
 .rv.in{opacity:1;animation:rise .8s backwards;animation-delay:var(--delay)}
-.hit.rv.in{animation:rise .8s backwards,hit 2.8s 1s infinite;animation-delay:var(--delay),1s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.rv{opacity:1}}
 
 /* ===== Первый экран и неоновые рамки ===== */
@@ -118,19 +124,24 @@ h1 small{display:block;font-size:clamp(14px,2.6vw,32px);letter-spacing:.34em;tex
 .hero .perks{width:100%}
 .sub{color:#c3c8e4;text-shadow:0 1px 10px #06070d,0 0 4px #06070d}
 .glass{background:rgba(14,16,34,.5)}
-@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
-.hit::after,form::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 55%,#06b6d4,#8b5cf6,#f0abfc,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ang 4s linear infinite}
-@keyframes ang{to{--ang:360deg}}
+/* Неоновая рамка: вращается transform-слой внутри статичной маски вместо анимации --ang в conic-gradient (нет paint каждый кадр) */
+.neon{position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.neon>i{position:absolute;left:50%;top:50%;width:300%;height:300%;background:conic-gradient(transparent 0 55%,#06b6d4,#8b5cf6,#f0abfc,transparent);transform:translate(-50%,-50%) rotate(0deg);animation:ang 4s linear infinite;will-change:transform}
+@keyframes ang{to{transform:translate(-50%,-50%) rotate(360deg)}}
 /* ===== Заставка ===== */
 main,header,footer{transition:opacity .9s}
 .intro main,.intro header,.intro footer{opacity:0}
-.intro .hero>*{animation-play-state:paused!important}
+.intro .hero>*,.intro .hero>*::after{animation-play-state:paused!important}
 #intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-family:'Space Grotesk',system-ui,sans-serif;transition:.7s}
 #intro.out{opacity:0;scale:1.6;filter:blur(12px);pointer-events:none}
 #intro b{font-size:clamp(38px,10vw,110px);text-shadow:0 0 24px var(--v),0 0 60px var(--c)}
 #intro i{display:inline-block;font-style:normal;animation:letter .6s calc(var(--i)*.07s) both}
 @keyframes letter{from{opacity:0;scale:3;filter:blur(14px)}}
 #intro span{letter-spacing:.4em;text-transform:uppercase;font-size:clamp(12px,2.4vw,22px);color:var(--c);animation:rise .8s .7s both}
+
+/* ===== Оптимизация анимаций: пауза, когда ничего не видно ===== */
+/* Скрытая вкладка и секции вне экрана: CSS-анимации встают на паузу, не тратят CPU/GPU */
+html.is-hidden *,html.is-hidden *::before,html.is-hidden *::after,.anim-off,.anim-off *{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -190,6 +201,7 @@ main,header,footer{transition:opacity .9s}
       <div class="total" aria-live="polite">Итоговая стоимость:<b id="sum"></b></div>
       <button type="button" class="btn main" id="order">Оформить заказ в MAX</button>
       <button type="button" class="btn" id="copy">Просто скопировать заявку</button>
+      <i class="neon" aria-hidden="true"><i></i></i>
     </form>
   </section>
 
@@ -232,13 +244,17 @@ const PLANS = [
 const $ = id => document.getElementById(id);
 const rub = n => n.toLocaleString('ru-RU') + ' ₽';
 
+// Оптимизация: собираем карточки и опции одним HTML-фрагментом (один reflow вместо шести)
+let cardsHtml = '', optsHtml = '';
 PLANS.forEach(([name, price, text, icon], i) => {
-  $('plan').add(new Option(`${name} — ${rub(price)}`, i));
-  $('cards').insertAdjacentHTML('beforeend', `<article class="card glass ${i === 3 ? 'hit' : ''}">
-    ${i === 3 ? '<b class="tag">ХИТ</b>' : ''}<svg viewBox="0 0 24 24">${icon}</svg>
+  optsHtml += `<option value="${i}">${name} — ${rub(price)}</option>`;
+  cardsHtml += `<article class="card glass ${i === 3 ? 'hit' : ''}">
+    ${i === 3 ? '<i class="neon" aria-hidden="true"><i></i></i><i class="hitglow" aria-hidden="true"></i><b class="tag">ХИТ</b>' : ''}<svg viewBox="0 0 24 24">${icon}</svg>
     <h3>${name}</h3><p>${text}</p><div class="price">${rub(price)}</div>
-    <button class="btn" data-plan="${i}">Выбрать тариф</button></article>`);
+    <button class="btn" data-plan="${i}">Выбрать тариф</button></article>`;
 });
+$('plan').innerHTML = optsHtml;
+$('cards').innerHTML = cardsHtml;
 
 // Пересчёт суммы. Доп. 5 секунд доступны только для AI-сцены (тариф №2)
 function calc() {
@@ -310,24 +326,46 @@ $('order').onclick = async () => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const COLORS = ['#fff4ff', '#f0abfc', '#a78bfa', '#8b5cf6', '#38bdf8', '#06b6d4'];
-  let w, h, warp = 0, spin = 0, last = 0, mx = 0, my = 0, tx = 0, ty = 0, sparks = [];
+  let w, h, dpr, warp = 0, spin = 0, last = 0, mx = 0, my = 0, tx = 0, ty = 0, sparks = [];
+  let rafId = 0, running = false;
 
-  // Два спиральных рукава: чем дальше от ядра, тем холоднее цвет
+  // Два спиральных рукава: чем дальше от ядра, тем холоднее цвет.
+  // Оптимизация: cos/sin начального угла считаем один раз — в кадре только поворот через spin (без 11 000 вызовов Math.sin/cos)
   const galaxy = Array.from({ length: innerWidth < 700 ? 2600 : 5500 }, (_, i) => {
     const r = Math.pow(Math.random(), 1.5);
     const spread = (Math.random() - .5) * (Math.random() - .5) * 3.2;
-    return { r, a: (i % 2) * Math.PI + r * 6.5 + spread, y: rnd(-.05, .05) * (1 - r),
+    const a = (i % 2) * Math.PI + r * 6.5 + spread;
+    return { r, ca: Math.cos(a), sa: Math.sin(a), y: rnd(-.05, .05) * (1 - r),
       s: Math.random() < .03 ? 3.4 : rnd(.9, 2.3), c: Math.min(5, Math.floor(r * 5 + rnd(0, 1.4))) };
   }).sort((a, b) => a.c - b.c);
   const stars = Array.from({ length: 260 }, () => ({ x: rnd(-1, 1), y: rnd(-1, 1), z: rnd(.05, 1) }));
 
+  // Кэш ядра галактики: радиальный градиент рисуем один раз в спрайт, в кадре — только drawImage
+  const coreSprite = document.createElement('canvas');
+  coreSprite.width = coreSprite.height = 256;
+  {
+    const c = coreSprite.getContext('2d');
+    const g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, 'rgba(255,220,255,.5)');
+    g.addColorStop(.25, 'rgba(139,92,246,.22)');
+    g.addColorStop(1, 'rgba(6,182,212,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+  }
+
+  // resize с дебаунсом: мобильный адрес-бар шлёт resize постоянно, пересоздаём буфер только при реальном изменении
+  let resizeTimer = 0;
   function resize() {
-    const d = Math.min(devicePixelRatio || 1, 1.5);
-    w = innerWidth; h = innerHeight;
-    cv.width = w * d; cv.height = h * d;
-    x.setTransform(d, 0, 0, d, 0, 0);
+    const nw = innerWidth, nh = innerHeight, nd = Math.min(devicePixelRatio || 1, 1.5);
+    if (nw === w && nh === h && nd === dpr) return;
+    dpr = nd; w = nw; h = nh;
+    cv.width = w * dpr; cv.height = h * dpr;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (calm) draw(16);
   }
+  function onResize() { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 120); }
+  addEventListener('resize', onResize, { passive: true });
+  addEventListener('orientationchange', onResize, { passive: true });
+  resize();
 
   function draw(dt) {
     const sc = Math.min(scrollY / h, 1);           // насколько прокрутили первый экран
@@ -339,67 +377,79 @@ $('order').onclick = async () => {
     // Дальние звёзды; во время прыжка растягиваются в лучи
     x.strokeStyle = '#dbe4ff';
     const speed = dt * (.000025 + warp * .0011);
-    stars.forEach(p => {
+    const hw = w / 2, hh = h / 2, hw3 = w / 3, hh3 = h / 3;
+    for (let i = 0; i < stars.length; i++) {
+      const p = stars[i];
       const old = p.z;
       p.z -= speed;
-      if (p.z < .05) { p.x = rnd(-1, 1); p.y = rnd(-1, 1); p.z = 1; return; }
-      const sx = w / 2 + p.x / p.z * w / 3, sy = h / 2 + p.y / p.z * h / 3;
+      if (p.z < .05) { p.x = rnd(-1, 1); p.y = rnd(-1, 1); p.z = 1; continue; }
+      const sx = hw + p.x / p.z * hw3, sy = hh + p.y / p.z * hh3;
       const k = warp > .02 ? Math.min(1, old + warp * .12) : p.z;
       x.globalAlpha = Math.min(1, 1.15 - p.z);
       x.lineWidth = (1 - p.z) * 1.8 + .4;
       x.beginPath();
-      x.moveTo(w / 2 + p.x / k * w / 3, h / 2 + p.y / k * h / 3);
+      x.moveTo(hw + p.x / k * hw3, hh + p.y / k * hh3);
       x.lineTo(sx + .8, sy);
       x.stroke();
-    });
+    }
 
     // Галактика: вращение, наклон и перспектива
     const R = Math.max(w * .52, h * .48) * (1 + sc * .35);
-    const cx = w / 2 + tx * 40, cy = h * .4 + ty * 25 - sc * h * .08;
+    const cx = hw + tx * 40, cy = h * .4 + ty * 25 - sc * h * .08;
     const tilt = 1.12 - ty * .22 - sc * .35, ct = Math.cos(tilt), st = Math.sin(tilt);
     const roll = -.38 + tx * .12, cr = Math.cos(roll), sr = Math.sin(roll);
     const dim = (1 - sc * .6) * (1 - warp * .7);
 
-    const core = x.createRadialGradient(cx, cy, 0, cx, cy, R * .42);
-    core.addColorStop(0, 'rgba(255,220,255,.5)');
-    core.addColorStop(.25, 'rgba(139,92,246,.22)');
-    core.addColorStop(1, 'rgba(6,182,212,0)');
-    x.globalAlpha = dim; x.fillStyle = core; x.fillRect(0, 0, w, h);
+    // Ядро: заранее отрисованный спрайт вместо createRadialGradient и полноэкранной заливки каждый кадр
+    const cr2 = R * .42;
+    x.globalAlpha = dim; x.drawImage(coreSprite, cx - cr2, cy - cr2, cr2 * 2, cr2 * 2);
 
+    const cs = Math.cos(spin), ss = Math.sin(spin);
     let color = -1;
     x.globalAlpha = dim;
-    for (const p of galaxy) {
+    for (let i = 0; i < galaxy.length; i++) {
+      const p = galaxy[i];
       if (p.c !== color) x.fillStyle = COLORS[color = p.c];
-      const a = p.a + spin, px = Math.cos(a) * p.r, pz = Math.sin(a) * p.r;
+      const px = (p.ca * cs - p.sa * ss) * p.r, pz = (p.sa * cs + p.ca * ss) * p.r;
       const Y = pz * ct + p.y * st, k = R / (1 - pz * st * .35);
       x.fillRect(cx + (px * cr - Y * sr) * k, cy + (px * sr + Y * cr) * k, p.s, p.s);
     }
 
-    // Искры
-    sparks = sparks.filter(p => p.life > 0);
-    for (const p of sparks) {
+    // Искры: обновление на месте, без filter() и новых массивов каждый кадр
+    let alive = 0;
+    for (let i = 0; i < sparks.length; i++) {
+      const p = sparks[i];
       p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt / 700;
-      x.globalAlpha = Math.max(0, p.life); x.fillStyle = p.c;
+      if (p.life <= 0) continue;
+      x.globalAlpha = p.life; x.fillStyle = p.c;
       x.fillRect(p.x, p.y, 3, 3);
+      sparks[alive++] = p;
     }
+    sparks.length = alive;
     x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';
   }
 
-  addEventListener('resize', resize);
-  resize();
   if (calm) return;
 
+  // rAF только пока вкладка видна: при скрытии кадр отменяется, при возврате — перезапуск
   function loop(t) {
+    rafId = requestAnimationFrame(loop);
     const dt = Math.min(t - last, 50);
     if (dt > 30 || warp > 0) {          // в покое ~30 кадров/с, в прыжке — все кадры
       last = t;
       if (!document.documentElement.classList.contains('intro')) warp = Math.max(0, warp - dt / 900);
       draw(dt);
     }
-    requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  function start() {
+    if (running) return;
+    running = true; last = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+  function stop() { running = false; cancelAnimationFrame(rafId); }
+  document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
+  if (!document.hidden) start();
 
   addEventListener('pointermove', e => { mx = e.clientX / w - .5; my = e.clientY / h - .5; }, { passive: true });
   addEventListener('pointerdown', e => {
@@ -408,6 +458,8 @@ $('order').onclick = async () => {
       const a = rnd(0, 6.3), v = rnd(.05, .28);
       sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: COLORS[1 + i % 5] });
     }
+    // Ограничиваем число искр при очень частых кликах
+    if (sparks.length > 480) sparks.splice(0, sparks.length - 480);
   });
   // Короткий гиперпрыжок при переходе к заказу
   document.addEventListener('click', e => {
@@ -436,13 +488,39 @@ $('order').onclick = async () => {
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sum = document.getElementById('sum');
-  new MutationObserver(() => { sum.classList.remove('pop'); void sum.offsetWidth; sum.classList.add('pop'); })
-    .observe(sum, { childList: true });
+  // «Поп» суммы через WAAPI (transform) — без чтения offsetWidth и лишнего reflow
+  new MutationObserver(() => {
+    sum.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', offset: .4 }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease' });
+  }).observe(sum, { childList: true });
+
+  // Прогресс-бар: rAF-троттлинг, высота документа кэшируется (без layout-чтений в обработчике scroll)
   const bar = document.getElementById('bar');
-  const progress = () => bar.style.transform = `scaleX(${scrollY / (document.body.scrollHeight - innerHeight || 1)})`;
-  addEventListener('scroll', progress, { passive: true }); progress();
+  let maxScroll = 1, barPending = false;
+  const applyBar = () => {
+    barPending = false;
+    bar.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollY / maxScroll))})`;
+  };
+  const updateMax = () => { maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
+  const onScroll = () => { if (!barPending) { barPending = true; requestAnimationFrame(applyBar); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { updateMax(); onScroll(); }).observe(document.body);
+  else addEventListener('resize', () => { updateMax(); onScroll(); }, { passive: true });
+  updateMax(); applyBar();
   if (calm) return;
 
+  // Пауза всех CSS-анимаций при скрытой вкладке
+  document.addEventListener('visibilitychange', () => {
+    document.documentElement.classList.toggle('is-hidden', document.hidden);
+  });
+  document.documentElement.classList.toggle('is-hidden', document.hidden);
+
+  // Пауза анимаций секций вне экрана: экономит CPU/GPU при прокрутке и на длинной странице
+  const animOff = new IntersectionObserver(list => list.forEach(e => {
+    e.target.classList.toggle('anim-off', !e.isIntersecting);
+  }), { rootMargin: '80px' });
+  document.querySelectorAll('main > section, .ticker').forEach(el => animOff.observe(el));
+
+  // Появление секций: IntersectionObserver + снятие наблюдения после показа
   const io = new IntersectionObserver(list => list.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { threshold: .12 });
@@ -452,27 +530,62 @@ $('order').onclick = async () => {
   });
 
   if (matchMedia('(hover: hover)').matches) {
+    // Свечение за курсором: обновляем transform через rAF (слой уже с will-change в CSS)
     const glow = document.getElementById('glow');
-    addEventListener('pointermove', e => { glow.style.opacity = 1; glow.style.translate = `${e.clientX}px ${e.clientY}px`; });
-    document.querySelectorAll('.card').forEach(c => {
-      c.addEventListener('pointermove', e => {
-        const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-        c.style.setProperty('--x', x + 'px'); c.style.setProperty('--y', y + 'px');
-        c.style.transform = `perspective(800px) rotateX(${(.5 - y / r.height) * 8}deg) rotateY(${(x / r.width - .5) * 8}deg) translateY(-6px)`;
+    let gx = 0, gy = 0, gRaf = 0;
+    addEventListener('pointermove', e => {
+      gx = e.clientX; gy = e.clientY;
+      if (gRaf) return;
+      gRaf = requestAnimationFrame(() => {
+        gRaf = 0;
+        glow.style.opacity = 1;
+        glow.style.translate = `${gx}px ${gy}px`;
       });
-      c.addEventListener('pointerleave', () => c.style.transform = '');
+    }, { passive: true });
+
+    // Наклон карточек: rect кэшируем на pointerenter, стили пишем через rAF (без layout-чтений в pointermove)
+    document.querySelectorAll('.card').forEach(c => {
+      let r = null, cx = 0, cy = 0, raf = 0;
+      c.addEventListener('pointerenter', () => { r = c.getBoundingClientRect(); });
+      c.addEventListener('pointermove', e => {
+        if (!r) r = c.getBoundingClientRect();
+        cx = e.clientX - r.left; cy = e.clientY - r.top;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          c.style.setProperty('--x', cx + 'px'); c.style.setProperty('--y', cy + 'px');
+          c.style.transform = `perspective(800px) rotateX(${(.5 - cy / r.height) * 8}deg) rotateY(${(cx / r.width - .5) * 8}deg) translateY(-6px)`;
+        });
+      });
+      const reset = () => {
+        r = null;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        c.style.transform = '';
+      };
+      c.addEventListener('pointerleave', reset);
+      c.addEventListener('pointercancel', reset);
     });
   }
 
-  // Падающая звезда раз в несколько секунд
-  setInterval(() => {
+  // Падающая звезда: один переиспользуемый элемент вместо create/remove, интервал на паузе при скрытой вкладке
+  let meteor = null, meteorTimer = 0;
+  function shoot() {
     if (document.hidden) return;
-    const m = document.createElement('i');
-    m.style.cssText = `position:fixed;z-index:-1;left:${30 + Math.random() * 70}vw;top:${Math.random() * 40}vh;width:140px;height:2px;pointer-events:none;background:linear-gradient(90deg,#fff,transparent);rotate:-35deg`;
-    document.body.append(m);
-    m.animate([{ translate: '0 0', opacity: 1 }, { translate: '-420px 294px', opacity: 0 }], { duration: 1100, easing: 'ease-in' })
-      .onfinish = () => m.remove();
-  }, 2600);
+    if (!meteor) {
+      meteor = document.createElement('i');
+      meteor.setAttribute('aria-hidden', 'true');
+      meteor.style.cssText = 'position:fixed;z-index:-1;width:140px;height:2px;pointer-events:none;background:linear-gradient(90deg,#fff,transparent);rotate:-35deg;opacity:0';
+      document.body.append(meteor);
+    }
+    meteor.style.left = (30 + Math.random() * 70) + 'vw';
+    meteor.style.top = (Math.random() * 40) + 'vh';
+    if (meteor.getAnimations) meteor.getAnimations().forEach(a => a.cancel());
+    meteor.animate([{ translate: '0 0', opacity: 1 }, { translate: '-420px 294px', opacity: 0 }], { duration: 1100, easing: 'ease-in' });
+  }
+  function startMeteors() { if (!meteorTimer) meteorTimer = setInterval(shoot, 2600); }
+  function stopMeteors() { clearInterval(meteorTimer); meteorTimer = 0; }
+  document.addEventListener('visibilitychange', () => { document.hidden ? stopMeteors() : startMeteors(); });
+  if (!document.hidden) startMeteors();
 })();
 </script>
 </body>
