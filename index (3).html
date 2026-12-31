@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANDROMEDA studio presents AI — AI-видео под ключ</title>
+<meta name="description" content="Оживление фото, говорящие персонажи и вирусные AI-ролики без водяных знаков от 1 часа.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06070d;--v:#8b5cf6;--c:#06b6d4;--t:#e8eaf6;--m:#9aa0bd;--g:linear-gradient(100deg,#8b5cf6,#06b6d4)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{background:var(--bg);color:var(--t);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.logo,.price,.total{font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.2}
+a{color:inherit;text-decoration:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.wrap{max-width:1120px;margin:auto;padding:0 18px}
+section{padding:56px 0}
+h2{font-size:clamp(26px,4vw,38px);text-align:center;margin-bottom:30px}
+.glass{background:rgba(18,20,38,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(139,92,246,.3);border-radius:20px}
+/* Шапка */
+header{position:fixed;top:0;left:0;right:0;z-index:10;border-width:0 0 1px;border-radius:0}
+.nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;padding-bottom:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--g);box-shadow:0 0 18px var(--v)}
+nav{order:3;width:100%;display:flex;gap:18px;overflow-x:auto;white-space:nowrap;font-size:14px;color:var(--m)}
+nav a:hover{color:var(--c)}
+/* Кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:14px;border:1px solid rgba(6,182,212,.5);background:rgba(6,182,212,.08);color:var(--t);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;transition:.25s;text-align:center}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 24px rgba(6,182,212,.45)}
+.btn.main{background:var(--g);border:0;box-shadow:0 0 22px rgba(139,92,246,.55)}
+.small{padding:8px 14px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+/* Главный экран */
+.hero{text-align:center;padding-top:140px}
+.badge{display:inline-block;padding:7px 16px;border-radius:99px;font-size:13px}
+h1{font-size:clamp(29px,5.2vw,56px);max-width:920px;margin:22px auto}
+h1 span{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--m);max-width:700px;margin:0 auto 28px}
+.perks,.grid,.steps{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.perks{margin-top:34px}.perks div{padding:14px;font-size:14px}
+/* Тарифы и шаги */
+.card{position:relative;padding:24px;display:flex;flex-direction:column;gap:12px;transition:.3s}
+.card:hover{transform:translateY(-5px);border-color:var(--c);box-shadow:0 10px 34px rgba(6,182,212,.22)}
+.card svg{color:var(--c);width:30px;height:30px}
+.card p{color:var(--m);font-size:14px;flex:1}
+.price{font-size:30px;font-weight:700;color:var(--c)}
+.hit{border-color:var(--v);box-shadow:0 0 26px rgba(139,92,246,.4)}
+.hit b.tag{position:absolute;top:14px;right:14px;background:var(--g);padding:2px 12px;border-radius:99px;font-size:12px}
+.num{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--g);font-weight:700}
+/* Калькулятор */
+form{max-width:720px;margin:auto;padding:24px;display:grid;gap:14px}
+select,textarea{width:100%;padding:13px;border-radius:12px;background:#0d0f1e;color:var(--t);border:1px solid rgba(139,92,246,.4);font:15px Inter,system-ui,sans-serif}
+textarea{min-height:110px;resize:vertical}
+.opt{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:15px}
+.opt input{width:19px;height:19px;accent-color:var(--v);flex:none}
+.opt.off{opacity:.4;cursor:default}
+.total{text-align:center;font-size:18px}
+.total b{display:block;font-size:48px;color:var(--c);text-shadow:0 0 22px var(--c)}
+footer{text-align:center;color:var(--m);font-size:13px;padding:28px 18px}
+#toast{position:fixed;left:50%;bottom:20px;z-index:20;width:min(92%,440px);padding:14px 18px;text-align:center;background:#12142a;border:1px solid var(--c);border-radius:14px;box-shadow:0 0 30px rgba(6,182,212,.4);transform:translate(-50%,200%);visibility:hidden;transition:.35s}
+#toast.show{transform:translate(-50%,0);visibility:visible}
+#toast a{color:var(--c);text-decoration:underline}
+@media(min-width:900px){nav{order:0;width:auto}.logo{font-size:17px}html{scroll-padding-top:80px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* ===== Эффекты и анимации ===== */
+html,body{overflow-x:clip}
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;z-index:30;background:var(--g);transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 12px var(--c)}
+#glow{position:fixed;left:0;top:0;width:420px;height:420px;margin:-210px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgba(139,92,246,.22),transparent 65%);opacity:0;transition:opacity .4s}
+.hero{position:relative;isolation:isolate}
+@keyframes spin{to{rotate:360deg}}
+h1 span{background-image:linear-gradient(90deg,#8b5cf6,#06b6d4,#f0abfc,#8b5cf6);background-size:300% 100%;animation:flow 6s linear infinite;filter:drop-shadow(0 0 18px rgba(139,92,246,.45))}
+@keyframes flow{to{background-position:300% 0}}
+.badge{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 26px rgba(6,182,212,.55);border-color:var(--c)}}
+.hero>.badge,.hero>h1,.hero>.sub,.hero>.row{animation:rise .9s both}
+.hero>.badge{animation:rise .9s both,pulse 2.6s 1s infinite}
+.hero>h1{animation-delay:.12s}.hero>.sub{animation-delay:.25s}.hero>.row{animation-delay:.38s}
+@keyframes rise{from{opacity:0;translate:0 34px;filter:blur(8px)}}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+.btn:hover::after,.btn.main::after{animation:shine 3s ease-in-out infinite}
+@keyframes shine{40%,100%{left:130%}}
+.ticker{overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);padding:14px 0;border-block:1px solid rgba(139,92,246,.3);background:rgba(139,92,246,.07)}
+.ticker div{display:flex;width:max-content;animation:run 24s linear infinite;font:600 14px 'Space Grotesk',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--m);white-space:nowrap}
+.ticker span{padding-right:12px}
+@keyframes run{to{transform:translateX(-50%)}}
+h2::after{content:"";display:block;width:90px;height:3px;margin:12px auto 0;border-radius:3px;background:var(--g);box-shadow:0 0 14px var(--v)}
+.perks div{transition:.3s}.perks div:hover{translate:0 -5px;border-color:var(--c)}
+.card{overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--x,50%) var(--y,0),rgba(6,182,212,.18),transparent 70%);opacity:0;transition:.3s}
+.card:hover::before{opacity:1}
+.card>svg{filter:drop-shadow(0 0 8px var(--c));animation:float 4s ease-in-out infinite}
+.num{box-shadow:0 0 20px var(--v);animation:float 4s ease-in-out infinite}
+@keyframes float{50%{translate:0 -7px}}
+.hit{animation:hit 2.8s ease-in-out infinite}
+@keyframes hit{50%{box-shadow:0 0 44px rgba(139,92,246,.7)}}
+form{position:relative}
+.opt{padding:12px;border-radius:12px;border:1px solid rgba(139,92,246,.2);transition:.25s}
+.opt:has(:checked){border-color:var(--c);background:rgba(6,182,212,.1);box-shadow:0 0 18px rgba(6,182,212,.2)}
+select:focus,textarea:focus{outline:0;border-color:var(--c);box-shadow:0 0 18px rgba(6,182,212,.35)}
+.total b.pop{animation:pop .45s}
+@keyframes pop{40%{scale:1.18}}
+.rv{opacity:0}
+.rv.in{opacity:1;animation:rise .8s backwards;animation-delay:var(--delay)}
+.hit.rv.in{animation:rise .8s backwards,hit 2.8s 1s infinite;animation-delay:var(--delay),1s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.rv{opacity:1}}
+
+/* ===== Первый экран и неоновые рамки ===== */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:130px 0 48px}
+h1{font-size:clamp(22px,3vw,36px);max-width:1100px;width:100%;text-shadow:0 2px 18px #06070d,0 0 6px #06070d}
+h1 span{display:block;text-shadow:none;margin-bottom:18px}
+h1 b{display:block;font-size:clamp(44px,11.5vw,140px);line-height:1;letter-spacing:-.02em}
+h1 small{display:block;font-size:clamp(14px,2.6vw,32px);letter-spacing:.34em;text-transform:uppercase}
+.dash{position:absolute;opacity:0}
+.hero .perks{width:100%}
+.sub{color:#c3c8e4;text-shadow:0 1px 10px #06070d,0 0 4px #06070d}
+.glass{background:rgba(14,16,34,.5)}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.hit::after,form::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 55%,#06b6d4,#8b5cf6,#f0abfc,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ang 4s linear infinite}
+@keyframes ang{to{--ang:360deg}}
+/* ===== Заставка ===== */
+main,header,footer{transition:opacity .9s}
+.intro main,.intro header,.intro footer{opacity:0}
+.intro .hero>*{animation-play-state:paused!important}
+#intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-family:'Space Grotesk',system-ui,sans-serif;transition:.7s}
+#intro.out{opacity:0;scale:1.6;filter:blur(12px);pointer-events:none}
+#intro b{font-size:clamp(38px,10vw,110px);text-shadow:0 0 24px var(--v),0 0 60px var(--c)}
+#intro i{display:inline-block;font-style:normal;animation:letter .6s calc(var(--i)*.07s) both}
+@keyframes letter{from{opacity:0;scale:3;filter:blur(14px)}}
+#intro span{letter-spacing:.4em;text-transform:uppercase;font-size:clamp(12px,2.4vw,22px);color:var(--c);animation:rise .8s .7s both}
+</style>
+</head>
+<body>
+<div id="bar"></div><div id="glow"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="glass">
+  <div class="wrap nav">
+    <a class="logo" href="#top"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-28 12 12)"/></svg></i>ANDROMEDA SP AI</a>
+    <nav><a href="#price">Услуги и цены</a><a href="#how">Как это работает</a><a href="#calc">Калькулятор заказа</a><a href="#portfolio">Портфолио</a></nav>
+    <a class="btn small" data-link="channel">Канал в MAX</a>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <div class="badge glass">✨ Локальные нейросети • Чистый MP4 без водяных знаков</div>
+    <h1><span><b>ANDROMEDA</b> <small>studio presents AI</small></span> <em class="dash">—</em> оживляем фото, создаём вирусные мемы и AI-видео под ключ</h1>
+    <p class="sub">Профессиональная анимация портретов, говорящие персонажи с синхронизацией губ и динамичные ролики для TikTok, Shorts, Reels и каналов в MAX от 1 часа.</p>
+    <div class="row">
+      <a class="btn main" href="#calc">Рассчитать и заказать</a>
+      <a class="btn" data-link="channel">Смотреть примеры в MAX</a>
+    </div>
+    <div class="perks">
+      <div class="glass">🚫 0 водяных знаков (чистый MP4)</div>
+      <div class="glass">⚡ Готовность от 1 часа</div>
+      <div class="glass">✏️ 1 мелкая правка бесплатно</div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div><span>ОЖИВЛЕНИЕ ФОТО ✦ AI-СЦЕНЫ ✦ ГОВОРЯЩИЕ ПЕРСОНАЖИ ✦ ВИРУСНЫЕ МЕМЫ ✦ SHORTS И REELS ✦ ОЖИВЛЕНИЕ ФОТО ✦ AI-СЦЕНЫ ✦ ГОВОРЯЩИЕ ПЕРСОНАЖИ ✦ ВИРУСНЫЕ МЕМЫ ✦ SHORTS И REELS ✦ </span><span>ОЖИВЛЕНИЕ ФОТО ✦ AI-СЦЕНЫ ✦ ГОВОРЯЩИЕ ПЕРСОНАЖИ ✦ ВИРУСНЫЕ МЕМЫ ✦ SHORTS И REELS ✦ ОЖИВЛЕНИЕ ФОТО ✦ AI-СЦЕНЫ ✦ ГОВОРЯЩИЕ ПЕРСОНАЖИ ✦ ВИРУСНЫЕ МЕМЫ ✦ SHORTS И REELS ✦ </span></div></div>
+
+  <section id="price">
+    <h2>Услуги и прайс-лист</h2>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <section id="how">
+    <h2>Как мы работаем</h2>
+    <div class="steps">
+      <div class="card glass"><div class="num">1</div><p>Присылаете фото, идею или озвучку мне в личные сообщения в MAX.</p></div>
+      <div class="card glass"><div class="num">2</div><p>Выбираем тариф и согласовываем детали.</p></div>
+      <div class="card glass"><div class="num">3</div><p>Генерируем и монтируем ролик без водяных знаков.</p></div>
+      <div class="card glass"><div class="num">4</div><p>Получаете готовый MP4-файл (1 правка бесплатно).</p></div>
+    </div>
+  </section>
+
+  <section id="calc">
+    <h2>Калькулятор заказа</h2>
+    <form class="glass" onsubmit="return false">
+      <label for="plan">Основной тариф</label>
+      <select id="plan"></select>
+      <label class="opt"><input type="checkbox" id="fast">Срочный заказ (готово за 1 час) (+200 ₽)</label>
+      <label class="opt" id="extraBox"><input type="checkbox" id="extra">Дополнительные 5 секунд для AI-сцены (+200 ₽)</label>
+      <label class="opt"><input type="checkbox" id="voice">Озвучка текста нейросетью / наложение эффектов голоса (+100 ₽)</label>
+      <textarea id="idea" placeholder="Кратко опишите идею или вставьте ссылку на материалы"></textarea>
+      <div class="total" aria-live="polite">Итоговая стоимость:<b id="sum"></b></div>
+      <button type="button" class="btn main" id="order">Оформить заказ в MAX</button>
+      <button type="button" class="btn" id="copy">Просто скопировать заявку</button>
+    </form>
+  </section>
+
+  <section id="portfolio" style="text-align:center">
+    <h2>Портфолио</h2>
+    <p class="sub">Примеры наших роликов публикуем в канале MAX.</p>
+    <a class="btn main" data-link="channel">Подписаться на портфолио в MAX</a>
+  </section>
+
+  <section class="glass" style="text-align:center;padding:36px 18px">
+    <h2>Остались вопросы?</h2>
+    <div class="row">
+      <a class="btn main" data-link="author">Задать вопрос автору в MAX</a>
+      <a class="btn" data-link="channel">Подписаться на портфолио в MAX</a>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026–2027 ANDROMEDA studio presents AI</footer>
+<div id="toast" role="status"></div>
+
+<script>
+// Ссылки MAX — меняются только здесь
+const LINKS = {
+  channel: 'https://max.ru/join/oQDnDpBMP5mZmJeKjTDTjX9RglbYxusvPKE4evuTb3M',
+  author: 'https://max.ru/u/f9LHodD0cOJcnDtu2_oaxQBObFbOS7tnt648FIxZXWbfne2_5CAVk2inmGg'
+};
+document.querySelectorAll('[data-link]').forEach(a => {
+  a.href = LINKS[a.dataset.link]; a.target = '_blank'; a.rel = 'noopener';
+});
+
+// Тарифы: название, цена, описание, SVG-иконка
+const PLANS = [
+  ['Оживление фото / портрета (до 10 сек)', 300, 'Реалистичная мимика, улыбка, моргание и повороты головы — для аватарок, старых семейных фото и постов.', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>'],
+  ['Генерация AI-сцены по картинке и тексту (5–10 сек)', 450, 'Оживление любой иллюстрации или кадра по сценарию (+200 ₽ за каждые доп. 5 сек).', '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 17 5-5 4 4 3-3 6 6"/>'],
+  ['Говорящий персонаж / маскот под озвучку (до 20 сек)', 500, 'Точная синхронизация губ и эмоций персонажа под ваш голос или текст + чистый звук.', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'],
+  ['Вирусный мем-ролик / нарезка для TikTok, Shorts, Reels (до 30 сек)', 750, 'Оживление персонажей, динамичный монтаж, звуковые эффекты, музыка и субтитры.', '<path d="M13 2 4 14h7l-1 8 10-13h-7z"/>'],
+  ['Пакет «3 ролика для канала» (до 20 сек каждый)', 1300, 'Выгодный комплект роликов в едином стиле для регулярного ведения канала или Shorts.', '<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>']
+];
+const $ = id => document.getElementById(id);
+const rub = n => n.toLocaleString('ru-RU') + ' ₽';
+
+PLANS.forEach(([name, price, text, icon], i) => {
+  $('plan').add(new Option(`${name} — ${rub(price)}`, i));
+  $('cards').insertAdjacentHTML('beforeend', `<article class="card glass ${i === 3 ? 'hit' : ''}">
+    ${i === 3 ? '<b class="tag">ХИТ</b>' : ''}<svg viewBox="0 0 24 24">${icon}</svg>
+    <h3>${name}</h3><p>${text}</p><div class="price">${rub(price)}</div>
+    <button class="btn" data-plan="${i}">Выбрать тариф</button></article>`);
+});
+
+// Пересчёт суммы. Доп. 5 секунд доступны только для AI-сцены (тариф №2)
+function calc() {
+  const i = +$('plan').value, scene = i === 1;
+  $('extra').disabled = !scene;
+  if (!scene) $('extra').checked = false;
+  $('extraBox').classList.toggle('off', !scene);
+  const opts = [['fast', 200, 'Срочно, за 1 час'], ['extra', 200, 'Дополнительные 5 секунд'], ['voice', 100, 'Озвучка / эффекты голоса']]
+    .filter(o => $(o[0]).checked);
+  const total = opts.reduce((s, o) => s + o[1], PLANS[i][1]);
+  $('sum').textContent = rub(total);
+  return { i, opts, total };
+}
+['plan', 'fast', 'extra', 'voice'].forEach(id => $(id).addEventListener('change', calc));
+$('cards').addEventListener('click', e => {
+  const b = e.target.closest('[data-plan]');
+  if (!b) return;
+  $('plan').value = b.dataset.plan; calc(); $('calc').scrollIntoView();
+});
+calc();
+
+function orderText() {
+  const { i, opts, total } = calc();
+  return `Здравствуйте! Хочу заказать ролик в ANDROMEDA SP AI.
+Тариф: ${PLANS[i][0]} — ${rub(PLANS[i][1])}
+Опции: ${opts.map(o => `${o[2]} (+${o[1]} ₽)`).join(', ') || 'нет'}
+Идея / материалы: ${$('idea').value.trim() || 'расскажу в чате'}
+Итого: ${rub(total)}`;
+}
+
+// Копирование с запасным способом для встроенных браузеров (TikTok, MAX)
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const t = document.createElement('textarea');
+    t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(t); t.select(); t.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    t.remove(); return ok;
+  }
+}
+
+let timer;
+function toast(html) {
+  $('toast').innerHTML = html; $('toast').classList.add('show');
+  clearTimeout(timer); timer = setTimeout(() => $('toast').classList.remove('show'), 6000);
+}
+const fail = text => prompt('Не получилось скопировать автоматически. Скопируйте текст вручную:', text.replace(/\n/g, ' | '));
+
+$('copy').onclick = async () => {
+  const text = orderText();
+  await copyText(text) ? toast('Заявка скопирована!') : fail(text);
+};
+$('order').onclick = async () => {
+  const text = orderText();
+  if (!await copyText(text)) return fail(text);
+  // Ссылка в уведомлении выручит, если браузер заблокирует новую вкладку
+  toast(`Заявка скопирована! Открываю чат в MAX — просто вставьте сообщение<br><a href="${LINKS.author}" target="_blank" rel="noopener">Открыть чат вручную</a>`);
+  setTimeout(() => {
+    const w = window.open(LINKS.author, '_blank');
+    if (w) w.opener = null;
+  }, 1000);
+};
+
+// Галактика Андромеда из частиц, гиперпрыжок и искры по клику
+(() => {
+  const cv = $('sky'), x = cv.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const COLORS = ['#fff4ff', '#f0abfc', '#a78bfa', '#8b5cf6', '#38bdf8', '#06b6d4'];
+  let w, h, warp = 0, spin = 0, last = 0, mx = 0, my = 0, tx = 0, ty = 0, sparks = [];
+
+  // Два спиральных рукава: чем дальше от ядра, тем холоднее цвет
+  const galaxy = Array.from({ length: innerWidth < 700 ? 2600 : 5500 }, (_, i) => {
+    const r = Math.pow(Math.random(), 1.5);
+    const spread = (Math.random() - .5) * (Math.random() - .5) * 3.2;
+    return { r, a: (i % 2) * Math.PI + r * 6.5 + spread, y: rnd(-.05, .05) * (1 - r),
+      s: Math.random() < .03 ? 3.4 : rnd(.9, 2.3), c: Math.min(5, Math.floor(r * 5 + rnd(0, 1.4))) };
+  }).sort((a, b) => a.c - b.c);
+  const stars = Array.from({ length: 260 }, () => ({ x: rnd(-1, 1), y: rnd(-1, 1), z: rnd(.05, 1) }));
+
+  function resize() {
+    const d = Math.min(devicePixelRatio || 1, 1.5);
+    w = innerWidth; h = innerHeight;
+    cv.width = w * d; cv.height = h * d;
+    x.setTransform(d, 0, 0, d, 0, 0);
+    if (calm) draw(16);
+  }
+
+  function draw(dt) {
+    const sc = Math.min(scrollY / h, 1);           // насколько прокрутили первый экран
+    tx += (mx - tx) * .05; ty += (my - ty) * .05;  // плавный поворот за курсором / пальцем
+    spin += dt * (.00006 + warp * .0012);
+    x.clearRect(0, 0, w, h);
+    x.globalCompositeOperation = 'lighter';
+
+    // Дальние звёзды; во время прыжка растягиваются в лучи
+    x.strokeStyle = '#dbe4ff';
+    const speed = dt * (.000025 + warp * .0011);
+    stars.forEach(p => {
+      const old = p.z;
+      p.z -= speed;
+      if (p.z < .05) { p.x = rnd(-1, 1); p.y = rnd(-1, 1); p.z = 1; return; }
+      const sx = w / 2 + p.x / p.z * w / 3, sy = h / 2 + p.y / p.z * h / 3;
+      const k = warp > .02 ? Math.min(1, old + warp * .12) : p.z;
+      x.globalAlpha = Math.min(1, 1.15 - p.z);
+      x.lineWidth = (1 - p.z) * 1.8 + .4;
+      x.beginPath();
+      x.moveTo(w / 2 + p.x / k * w / 3, h / 2 + p.y / k * h / 3);
+      x.lineTo(sx + .8, sy);
+      x.stroke();
+    });
+
+    // Галактика: вращение, наклон и перспектива
+    const R = Math.max(w * .52, h * .48) * (1 + sc * .35);
+    const cx = w / 2 + tx * 40, cy = h * .4 + ty * 25 - sc * h * .08;
+    const tilt = 1.12 - ty * .22 - sc * .35, ct = Math.cos(tilt), st = Math.sin(tilt);
+    const roll = -.38 + tx * .12, cr = Math.cos(roll), sr = Math.sin(roll);
+    const dim = (1 - sc * .6) * (1 - warp * .7);
+
+    const core = x.createRadialGradient(cx, cy, 0, cx, cy, R * .42);
+    core.addColorStop(0, 'rgba(255,220,255,.5)');
+    core.addColorStop(.25, 'rgba(139,92,246,.22)');
+    core.addColorStop(1, 'rgba(6,182,212,0)');
+    x.globalAlpha = dim; x.fillStyle = core; x.fillRect(0, 0, w, h);
+
+    let color = -1;
+    x.globalAlpha = dim;
+    for (const p of galaxy) {
+      if (p.c !== color) x.fillStyle = COLORS[color = p.c];
+      const a = p.a + spin, px = Math.cos(a) * p.r, pz = Math.sin(a) * p.r;
+      const Y = pz * ct + p.y * st, k = R / (1 - pz * st * .35);
+      x.fillRect(cx + (px * cr - Y * sr) * k, cy + (px * sr + Y * cr) * k, p.s, p.s);
+    }
+
+    // Искры
+    sparks = sparks.filter(p => p.life > 0);
+    for (const p of sparks) {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt / 700;
+      x.globalAlpha = Math.max(0, p.life); x.fillStyle = p.c;
+      x.fillRect(p.x, p.y, 3, 3);
+    }
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+  }
+
+  addEventListener('resize', resize);
+  resize();
+  if (calm) return;
+
+  function loop(t) {
+    const dt = Math.min(t - last, 50);
+    if (dt > 30 || warp > 0) {          // в покое ~30 кадров/с, в прыжке — все кадры
+      last = t;
+      if (!document.documentElement.classList.contains('intro')) warp = Math.max(0, warp - dt / 900);
+      draw(dt);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  addEventListener('pointermove', e => { mx = e.clientX / w - .5; my = e.clientY / h - .5; }, { passive: true });
+  addEventListener('pointerdown', e => {
+    if (e.target.closest('input,select,textarea')) return;
+    for (let i = 0; i < 24; i++) {
+      const a = rnd(0, 6.3), v = rnd(.05, .28);
+      sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: COLORS[1 + i % 5] });
+    }
+  });
+  // Короткий гиперпрыжок при переходе к заказу
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-plan], a[href="#calc"]')) warp = .75;
+  });
+
+  // Заставка при открытии, тап пропускает
+  if (location.hash || scrollY > 50) return;
+  const root = document.documentElement, intro = document.createElement('div');
+  intro.id = 'intro';
+  intro.innerHTML = '<b>' + [...'ANDROMEDA'].map((c, i) => `<i style="--i:${i}">${c}</i>`).join('') + '</b><span>studio presents AI</span>';
+  document.body.append(intro);
+  root.classList.add('intro'); warp = 1;
+  const done = () => {
+    if (!root.classList.contains('intro')) return;
+    root.classList.remove('intro');
+    intro.classList.add('out');
+    setTimeout(() => intro.remove(), 700);
+  };
+  intro.onclick = done;
+  setTimeout(done, 1800);
+})();
+</script>
+<script>
+// Эффекты: появление при прокрутке, наклон карточек, свечение, кометы
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sum = document.getElementById('sum');
+  new MutationObserver(() => { sum.classList.remove('pop'); void sum.offsetWidth; sum.classList.add('pop'); })
+    .observe(sum, { childList: true });
+  const bar = document.getElementById('bar');
+  const progress = () => bar.style.transform = `scaleX(${scrollY / (document.body.scrollHeight - innerHeight || 1)})`;
+  addEventListener('scroll', progress, { passive: true }); progress();
+  if (calm) return;
+
+  const io = new IntersectionObserver(list => list.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .12 });
+  document.querySelectorAll('h2, .perks>div, .card, form, #portfolio p, #portfolio .btn').forEach(el => {
+    el.style.setProperty('--delay', ([...el.parentNode.children].indexOf(el) % 5) * .1 + 's');
+    el.classList.add('rv'); io.observe(el);
+  });
+
+  if (matchMedia('(hover: hover)').matches) {
+    const glow = document.getElementById('glow');
+    addEventListener('pointermove', e => { glow.style.opacity = 1; glow.style.translate = `${e.clientX}px ${e.clientY}px`; });
+    document.querySelectorAll('.card').forEach(c => {
+      c.addEventListener('pointermove', e => {
+        const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        c.style.setProperty('--x', x + 'px'); c.style.setProperty('--y', y + 'px');
+        c.style.transform = `perspective(800px) rotateX(${(.5 - y / r.height) * 8}deg) rotateY(${(x / r.width - .5) * 8}deg) translateY(-6px)`;
+      });
+      c.addEventListener('pointerleave', () => c.style.transform = '');
+    });
+  }
+
+  // Падающая звезда раз в несколько секунд
+  setInterval(() => {
+    if (document.hidden) return;
+    const m = document.createElement('i');
+    m.style.cssText = `position:fixed;z-index:-1;left:${30 + Math.random() * 70}vw;top:${Math.random() * 40}vh;width:140px;height:2px;pointer-events:none;background:linear-gradient(90deg,#fff,transparent);rotate:-35deg`;
+    document.body.append(m);
+    m.animate([{ translate: '0 0', opacity: 1 }, { translate: '-420px 294px', opacity: 0 }], { duration: 1100, easing: 'ease-in' })
+      .onfinish = () => m.remove();
+  }, 2600);
+})();
+</script>
+</body>
+</html>
